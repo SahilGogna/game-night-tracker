@@ -3,6 +3,7 @@ import {
   BarChart, Bar,
 } from 'recharts';
 import { useSheetData } from '../hooks/useSheetData';
+import { useTheme } from '../context/ThemeContext';
 import { PageHeader } from '../components/Layout';
 import MetricCard from '../components/MetricCard';
 import { CHART_COLORS } from '../utils/playerColors';
@@ -104,6 +105,7 @@ export default function Stats() {
 }
 
 function WinRateByGame({ players, perPlayerGame }) {
+  const { isDark } = useTheme();
   const games = ['TTR', 'Catan', 'Sequence'];
   const barData = games.map(game => {
     const entry = { game };
@@ -112,15 +114,19 @@ function WinRateByGame({ players, perPlayerGame }) {
     });
     return entry;
   });
+  const gridStroke   = isDark ? 'rgba(255,255,255,0.1)' : '#D3D1C7';
+  const tickFill     = isDark ? '#9D8EC7' : '#888780';
+  const tooltipStyle = isDark ? { background: '#1A0D3A', border: '1px solid rgba(255,255,255,0.1)', color: '#EDE8FF', borderRadius: 8 } : { borderRadius: 8 };
+  const legendStyle  = isDark ? { fontSize: 12, color: '#9D8EC7' } : { fontSize: 12 };
 
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={barData} barCategoryGap="30%">
-        <CartesianGrid strokeDasharray="3 3" stroke="#D3D1C7" />
-        <XAxis dataKey="game" tick={{ fontSize: 12, fill: '#888780' }} />
-        <YAxis tick={{ fontSize: 12, fill: '#888780' }} unit="%" domain={[0, 100]} />
-        <Tooltip formatter={(v) => `${v}%`} />
-        <Legend wrapperStyle={{ fontSize: 12 }} />
+        <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+        <XAxis dataKey="game" tick={{ fontSize: 12, fill: tickFill }} />
+        <YAxis tick={{ fontSize: 12, fill: tickFill }} unit="%" domain={[0, 100]} />
+        <Tooltip formatter={(v) => `${v}%`} contentStyle={tooltipStyle} />
+        <Legend wrapperStyle={legendStyle} />
         {players.map((player, i) => (
           <Bar key={player} dataKey={player} fill={CHART_COLORS[i % CHART_COLORS.length]} radius={[4, 4, 0, 0]} />
         ))}
@@ -130,7 +136,7 @@ function WinRateByGame({ players, perPlayerGame }) {
 }
 
 function TrendChart({ players, trendData, valueKey, label }) {
-  // Merge all dates across players
+  const { isDark } = useTheme();
   const dateSet = new Set();
   players.forEach(p => trendData[p]?.forEach(d => dateSet.add(d.date)));
   const dates = Array.from(dateSet).sort();
@@ -144,14 +150,19 @@ function TrendChart({ players, trendData, valueKey, label }) {
     return point;
   });
 
+  const gridStroke   = isDark ? 'rgba(255,255,255,0.1)' : '#D3D1C7';
+  const tickFill     = isDark ? '#9D8EC7' : '#888780';
+  const tooltipStyle = isDark ? { background: '#1A0D3A', border: '1px solid rgba(255,255,255,0.1)', color: '#EDE8FF', borderRadius: 8 } : { borderRadius: 8 };
+  const legendStyle  = isDark ? { fontSize: 12, color: '#9D8EC7' } : { fontSize: 12 };
+
   return (
     <ResponsiveContainer width="100%" height={220}>
       <LineChart data={chartData}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#D3D1C7" />
-        <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#888780' }} />
-        <YAxis tick={{ fontSize: 11, fill: '#888780' }} />
-        <Tooltip />
-        <Legend wrapperStyle={{ fontSize: 12 }} />
+        <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+        <XAxis dataKey="date" tick={{ fontSize: 11, fill: tickFill }} />
+        <YAxis tick={{ fontSize: 11, fill: tickFill }} />
+        <Tooltip contentStyle={tooltipStyle} />
+        <Legend wrapperStyle={legendStyle} />
         {players.map((player, i) => (
           <Line
             key={player}
@@ -169,15 +180,20 @@ function TrendChart({ players, trendData, valueKey, label }) {
 }
 
 function DurationChart({ avgDuration }) {
+  const { isDark } = useTheme();
   const data = Object.entries(avgDuration).map(([game, minutes]) => ({ game, minutes }));
+  const gridStroke   = isDark ? 'rgba(255,255,255,0.1)' : '#D3D1C7';
+  const tickFill     = isDark ? '#9D8EC7' : '#888780';
+  const barFill      = isDark ? '#A855F7' : '#7622D7';
+  const tooltipStyle = isDark ? { background: '#1A0D3A', border: '1px solid rgba(255,255,255,0.1)', color: '#EDE8FF', borderRadius: 8 } : { borderRadius: 8 };
   return (
     <ResponsiveContainer width="100%" height={160}>
       <BarChart data={data} barCategoryGap="40%">
-        <CartesianGrid strokeDasharray="3 3" stroke="#D3D1C7" />
-        <XAxis dataKey="game" tick={{ fontSize: 12, fill: '#888780' }} />
-        <YAxis tick={{ fontSize: 12, fill: '#888780' }} unit="m" />
-        <Tooltip formatter={(v) => `${v} min`} />
-        <Bar dataKey="minutes" fill="#7622D7" radius={[4, 4, 0, 0]} />
+        <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+        <XAxis dataKey="game" tick={{ fontSize: 12, fill: tickFill }} />
+        <YAxis tick={{ fontSize: 12, fill: tickFill }} unit="m" />
+        <Tooltip formatter={(v) => `${v} min`} contentStyle={tooltipStyle} />
+        <Bar dataKey="minutes" fill={barFill} radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

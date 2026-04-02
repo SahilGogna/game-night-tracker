@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useSheetData } from '../hooks/useSheetData';
+import { useTheme } from '../context/ThemeContext';
 import { PageHeader } from '../components/Layout';
 import MetricCard from '../components/MetricCard';
 import LeaderboardRow from '../components/LeaderboardRow';
@@ -216,15 +217,22 @@ function RivalryCard({ rivalry }) {
 }
 
 function DurationChart({ avgDuration }) {
+  const { isDark } = useTheme();
   const data = Object.entries(avgDuration).map(([game, minutes]) => ({ game, minutes }));
+  const gridStroke  = isDark ? 'rgba(255,255,255,0.1)' : '#D3D1C7';
+  const tickFill    = isDark ? '#9D8EC7' : '#888780';
+  const barFill     = isDark ? '#A855F7' : '#7622D7';
+  const tooltipStyle = isDark
+    ? { background: '#1A0D3A', border: '1px solid rgba(255,255,255,0.1)', color: '#EDE8FF', borderRadius: 8 }
+    : { borderRadius: 8 };
   return (
     <ResponsiveContainer width="100%" height={160}>
       <BarChart data={data} barCategoryGap="40%">
-        <CartesianGrid strokeDasharray="3 3" stroke="#D3D1C7" />
-        <XAxis dataKey="game" tick={{ fontSize: 13, fill: '#888780', fontFamily: 'Poppins' }} />
-        <YAxis tick={{ fontSize: 13, fill: '#888780', fontFamily: 'Poppins' }} unit="m" />
-        <Tooltip formatter={(v) => `${v} min`} />
-        <Bar dataKey="minutes" fill="#7622D7" radius={[6, 6, 0, 0]} />
+        <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+        <XAxis dataKey="game" tick={{ fontSize: 13, fill: tickFill, fontFamily: 'Poppins' }} />
+        <YAxis tick={{ fontSize: 13, fill: tickFill, fontFamily: 'Poppins' }} unit="m" />
+        <Tooltip formatter={(v) => `${v} min`} contentStyle={tooltipStyle} />
+        <Bar dataKey="minutes" fill={barFill} radius={[6, 6, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { SheetDataProvider } from './context/SheetDataContext';
+import { ThemeProvider } from './context/ThemeContext';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Players from './pages/Players';
@@ -9,6 +10,7 @@ import LogSession from './pages/LogSession';
 
 export default function App() {
   return (
+    <ThemeProvider>
     <SheetDataProvider>
       <BrowserRouter>
         <Routes>
@@ -22,5 +24,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </SheetDataProvider>
+    </ThemeProvider>
   );
 }

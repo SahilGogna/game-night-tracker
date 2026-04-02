@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import RefreshButton from './RefreshButton';
+import { useTheme } from '../context/ThemeContext';
 
 const navItems = [
   { to: '/',         label: 'Dashboard',    icon: HomeIcon },
@@ -10,10 +11,22 @@ const navItems = [
 ];
 
 export default function Layout() {
+  const { isDark, toggle } = useTheme();
+
   return (
     <div className="flex min-h-screen">
+      {/* Background orbs — dark mode only */}
+      {isDark && (
+        <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: -1 }} aria-hidden="true">
+          <div style={{ position: 'absolute', top: '-20%', left: '-15%', width: 700, height: 700, borderRadius: '50%', background: 'radial-gradient(circle, rgba(168,85,247,0.5) 0%, transparent 65%)', filter: 'blur(80px)' }} />
+          <div style={{ position: 'absolute', bottom: '-20%', right: '-10%', width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(52,211,153,0.4) 0%, transparent 65%)', filter: 'blur(80px)' }} />
+          <div style={{ position: 'absolute', top: '35%', right: '15%', width: 350, height: 350, borderRadius: '50%', background: 'radial-gradient(circle, rgba(251,146,60,0.3) 0%, transparent 65%)', filter: 'blur(70px)' }} />
+          <div style={{ position: 'absolute', top: '60%', left: '30%', width: 280, height: 280, borderRadius: '50%', background: 'radial-gradient(circle, rgba(248,113,113,0.25) 0%, transparent 65%)', filter: 'blur(60px)' }} />
+        </div>
+      )}
+
       {/* Sidebar — desktop only */}
-      <aside className="hidden md:flex w-[256px] min-h-screen bg-white border-r border-gray-border flex-col py-7 fixed left-0 top-0">
+      <aside className="hidden md:flex w-[256px] min-h-screen glass-sidebar flex-col py-7 fixed left-0 top-0 z-20">
         <div className="px-5 mb-8">
           <span className="text-purple-dark font-bold text-xl leading-tight">🎲 Board Nights</span>
         </div>
@@ -26,8 +39,8 @@ export default function Layout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-colors ${
                   isActive
-                    ? 'bg-purple-light text-purple-primary font-medium'
-                    : 'text-gray-body hover:bg-page-bg'
+                    ? 'bg-purple-light text-purple-dark font-medium'
+                    : 'text-gray-muted hover:bg-page-bg'
                 }`
               }
             >
@@ -36,17 +49,28 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        {/* Theme toggle */}
+        <div className="px-3 mt-4">
+          <button
+            onClick={toggle}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-gray-muted hover:bg-page-bg transition-colors"
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? <SunIcon className="w-5 h-5 shrink-0" /> : <MoonIcon className="w-5 h-5 shrink-0" />}
+            {isDark ? 'Light mode' : 'Dark mode'}
+          </button>
+        </div>
       </aside>
 
       {/* Main content */}
-      <main className="flex-1 min-h-screen md:ml-[256px]">
+      <main className="flex-1 min-h-screen md:ml-[256px] relative">
         <div className="p-4 md:p-8 pb-24 md:pb-8">
           <Outlet />
         </div>
       </main>
 
       {/* Bottom nav — mobile only */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-border flex z-50">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 glass-nav flex z-50">
         {navItems.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
@@ -62,6 +86,14 @@ export default function Layout() {
             {label}
           </NavLink>
         ))}
+        {/* Theme toggle on mobile */}
+        <button
+          onClick={toggle}
+          className="flex-1 flex flex-col items-center justify-center py-2.5 gap-1 text-xs font-medium text-gray-muted transition-colors"
+        >
+          {isDark ? <SunIcon className="w-5 h-5" /> : <MoonIcon className="w-5 h-5" />}
+          Theme
+        </button>
       </nav>
     </div>
   );
@@ -116,6 +148,20 @@ function LogIcon({ className }) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 4v16m8-8H4" />
+    </svg>
+  );
+}
+function SunIcon({ className }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+    </svg>
+  );
+}
+function MoonIcon({ className }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
     </svg>
   );
 }

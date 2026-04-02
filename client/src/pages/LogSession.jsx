@@ -105,7 +105,7 @@ export default function LogSession() {
                     className={`flex-1 py-2 rounded-lg text-sm font-medium border transition-colors ${
                       game === g.id
                         ? 'bg-purple-light border-purple-primary text-purple-primary'
-                        : 'border-gray-border text-gray-muted hover:bg-gray-page'
+                        : 'border-gray-border text-gray-muted hover:bg-page-bg'
                     }`}
                   >
                     {g.label}
@@ -152,7 +152,7 @@ export default function LogSession() {
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                       selectedPlayers.includes(player)
                         ? 'bg-purple-light border-purple-primary text-purple-primary'
-                        : 'border-gray-border text-gray-muted hover:bg-gray-page'
+                        : 'border-gray-border text-gray-muted hover:bg-page-bg'
                     }`}
                   >
                     {player}
@@ -174,7 +174,7 @@ export default function LogSession() {
                       className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                         winners.includes(player)
                           ? 'bg-teal text-white border-teal'
-                          : 'border-gray-border text-gray-muted hover:bg-gray-page'
+                          : 'border-gray-border text-gray-muted hover:bg-page-bg'
                       }`}
                     >
                       {winners.includes(player) ? '✓ ' : ''}{player}
